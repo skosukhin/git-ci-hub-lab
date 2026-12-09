@@ -78,9 +78,9 @@ def cmd(args):
             uuid.uuid4().hex[1:],
         )
     required_config["repository"][credential_section_name]["helper"] = (
-        '"!f() {{'
-        ' test \\"${{1}}\\" = get && echo \\"password=${{{0}}}\\"; '
-        '}}; f"'.format(password_variable)
+        '!f() {{'
+        ' test "${{1}}" = get && echo "password=${{{0}}}"; '
+        '}}; f'.format(password_variable)
     )
 
     if args.ref_type == BRANCH:
