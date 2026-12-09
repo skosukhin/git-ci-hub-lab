@@ -1,3 +1,4 @@
+import codecs
 import sys
 import time
 
@@ -87,8 +88,9 @@ def cmd(args):
                     )
                 )
             poll_trace_len = 0
+            decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
             for chunk in requested_job.trace(streamed=True, iterator=True):
-                chunk = chunk.decode()
+                chunk = decoder.decode(chunk)
                 chunk_len = len(chunk)
                 unreported_subchunk_start = reported_trace_len - poll_trace_len
                 poll_trace_len += chunk_len
@@ -99,6 +101,9 @@ def cmd(args):
                         file=sys.stdout,
                     )
                     reported_trace_len = poll_trace_len
+            chunk = decoder.decode(b"", final=True)
+            if chunk:
+                print(chunk, end="", file=sys.stdout)
             sys.stdout.flush()
             if requested_job.status in JOB_FINAL_STATUSES:
                 if reported_trace_len:
